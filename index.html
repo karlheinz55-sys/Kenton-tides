@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f6c">
+<title>Kenton-on-Sea Tide Chart · Dec 2026 – Nov 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+<style>
+:root{
+  --ink:#12303d; --muted:#5b7380; --bg:#f3f8f9; --card:#ffffff; --line:#d9e6ea;
+  --sea:#0b4f6c; --teal:#0f8b8d; --high:#1479a8; --low:#d9822b; --sand:#f6e7cf;
+  --spring:#e0a800; --neap:#7b4fc9; --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.4}
+header{background:linear-gradient(160deg,#0b4f6c 0%,#0f8b8d 70%,#3fb7a8 100%);color:#fff;padding:22px 16px 46px;position:relative;overflow:hidden}
+header h1{margin:0;font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:.2px}
+header p{margin:4px 0 0;opacity:.92;font-size:.98rem}
+header .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+header .chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:99px;font-size:.85rem}
+header svg.wave{position:absolute;left:0;bottom:-1px;width:100%;height:36px}
+main{max-width:980px;margin:-24px auto 0;padding:0 12px 24px;position:relative}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 10px rgba(11,79,108,.08);padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}
+/* controls */
+.controls{display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=date],select{font:inherit;font-size:1rem;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);flex:1 1 180px}
+button{font:inherit;font-size:1rem;min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--sea);font-weight:600;cursor:pointer;flex:1 1 0;touch-action:manipulation}
+button:hover{border-color:var(--teal)}
+button:active{transform:scale(.98)}
+button.primary{background:var(--sea);color:#fff;border-color:var(--sea)}
+button:disabled{opacity:.4;cursor:default}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+/* day card */
+.day-head{display:flex;gap:14px;align-items:center}
+.moon{font-size:64px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.day-title{font-size:1.3rem;font-weight:700;margin:0}
+.day-sub{color:var(--muted);margin:2px 0 0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:.85rem;font-weight:700;margin-top:6px}
+.badge.spring{background:#fff4cc;color:#7a5c00}
+.badge.neap{background:#efe6ff;color:#4b2a91}
+.badge.normal{background:#e8f1f3;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.spring{background:var(--spring)} .dot.neap{background:var(--neap)}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:640px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat .v{font-size:1.15rem;font-weight:700}
+.tides{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(min-width:640px){.tides{grid-template-columns:repeat(4,1fr)}}
+.tide{border-radius:12px;padding:10px 12px;border:1.5px solid}
+.tide.H{background:#e6f3fa;border-color:#b9dcee}
+.tide.L{background:var(--sand);border-color:#efd3a8}
+.tide .k{font-size:.8rem;font-weight:700;text-transform:uppercase}
+.tide.H .k{color:var(--high)} .tide.L .k{color:#a85e14}
+.tide .v{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+/* curve */
+#curve{width:100%;height:auto;display:block}
+.curve-note{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-head h2{margin:0}
+.cal-head button{flex:0 0 48px;padding:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font-size:.75rem;color:var(--muted);text-align:center;font-weight:700;padding:2px 0}
+.cell{min-height:92px;border:1.5px solid var(--line);border-radius:10px;padding:4px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:1px;position:relative;min-width:0}
+.cell:hover{border-color:var(--teal)}
+.cell.empty{background:transparent;border:0;cursor:default}
+.cell.out{opacity:.35;cursor:not-allowed}
+.cell.sel{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea) inset;background:#eef7fa}
+.cell.today .dn{background:var(--sea);color:#fff;border-radius:99px;padding:0 6px}
+.cell.dim{opacity:.28}
+.cell .top{display:flex;justify-content:space-between;align-items:center}
+.cell .dn{font-weight:800;font-size:.95rem}
+.cell .me{font-size:1rem}
+.cell .tl{font-size:.68rem;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cell .tl b{display:inline-block;width:1.1em}
+.cell .tl.H b{color:var(--high)} .cell .tl.L b{color:#a85e14}
+.cell .dots{position:absolute;right:4px;bottom:4px;display:flex;gap:3px}
+@media(max-width:520px){.cell{min-height:84px;padding:3px}.cell .tl{font-size:.58rem}.cell .me{font-size:.85rem}.cal{gap:3px}}
+@media(max-width:360px){.cell .tl{font-size:.52rem}}
+/* list */
+.matches{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.matches .mgroup{width:100%;font-size:.8rem;color:var(--muted);font-weight:700;margin-top:6px}
+.chip{flex:0 0 auto;min-height:40px;padding:6px 12px;border-radius:99px;font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.legend{display:grid;gap:10px}
+@media(min-width:640px){.legend{grid-template-columns:1fr 1fr}}
+.legend div{background:var(--bg);border-radius:12px;padding:12px}
+.legend h3{margin:0 0 4px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.legend p{margin:0;color:var(--muted);font-size:.92rem}
+footer{max-width:980px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);font-size:.85rem;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌊 Kenton-on-Sea Tide Chart</h1>
+  <p>Eastern Cape, South Africa</p>
+  <div class="chips"><span>SAST · GMT+2</span><span>14 Dec 2026 – 30 Nov 2027</span></div>
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C150 4 300 40 450 22 S750 4 900 22 S1100 36 1200 18 V40 H0Z" fill="#f3f8f9"/></svg>
+</header>
+
+<main>
+  <section class="card controls" aria-label="Choose a date">
+    <div class="row">
+      <label class="sr" for="date">Date</label>
+      <input type="date" id="date" min="2026-12-14" max="2027-11-30">
+      <label class="sr" for="month">Jump to month</label>
+      <select id="month"></select>
+    </div>
+    <div class="row">
+      <button id="prev">◀ Prev Day</button>
+      <button id="today" class="primary">Today</button>
+      <button id="next">Next Day ▶</button>
+    </div>
+  </section>
+
+  <section class="card" id="day" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>Tide curve</h2>
+    <svg id="curve" viewBox="0 0 720 320" role="img" aria-label="Tide curve for the selected day"></svg>
+    <p class="curve-note">Curve is drawn through the published high and low times (shape only, heights not to scale). Shaded areas are night.</p>
+  </section>
+
+  <section class="card">
+    <div class="cal-head">
+      <button id="pm" aria-label="Previous month">◀</button>
+      <h2 id="calTitle"></h2>
+      <button id="nm" aria-label="Next month">▶</button>
+    </div>
+    <div class="seg" role="group" aria-label="Filter">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="Spring" aria-pressed="false"><span class="dot spring"></span>&nbsp;Spring only</button>
+      <button data-f="Neap" aria-pressed="false"><span class="dot neap"></span>&nbsp;Neap only</button>
+    </div>
+    <div class="cal" id="cal" style="margin-top:10px"></div>
+    <div id="matchWrap"></div>
+  </section>
+
+  <section class="card">
+    <h2>Legend</h2>
+    <div class="legend">
+      <div><h3><span class="dot spring"></span> Spring tides</h3><p>Around New Moon and Full Moon (within 2 days). Sun and Moon pull in line, so the <b>range is bigger</b>: higher highs and lower lows. Best for rock pools and bait at low tide; strongest currents in the Bushmans and Kariega mouths.</p></div>
+      <div><h3><span class="dot neap"></span> Neap tides</h3><p>Around First and Last Quarter Moon (within 1 day). Sun and Moon pull at right angles, so the <b>range is smaller</b>: highs are lower and lows are higher, with gentler currents.</p></div>
+      <div><h3><span style="color:var(--high)">●</span> High tide <span style="color:var(--low)">●</span> Low tide</h3><p>Blue/teal marks high water, sandy orange marks low water, on the curve, the day card and the calendar.</p></div>
+      <div><h3>🌑🌓🌕🌗 Moon phases</h3><p>New 🌑 · Waxing Crescent 🌒 · First Quarter 🌓 · Waxing Gibbous 🌔 · Full 🌕 · Waning Gibbous 🌖 · Last Quarter 🌗 · Waning Crescent 🌘</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b>Predictions, not for navigation — cross-check with official sources.</b><br>
+  Source: KwaThabeng / Book 'n Stay Kenton tide tables. December 2027 not yet published, chart ends 30 Nov 2027.</p>
+</footer>
+
+<script>
+/* =====================================================================
+   TIDE DATA — one line per day. To fix a day, find its date and edit it.
+   Format of each line:
+   ["YYYY-MM-DD", tide1, tide2, tide3, tide4, sunrise, sunset, moonrise, moonset, moonPhase, springNeap],
+   - tides: "High HH:MM" or "Low HH:MM", in time order (earliest first)
+   - moonrise / moonset: "--" when there is none that day
+   - moonPhase: New, Waxing Crescent, First Quarter, Waxing Gibbous,
+                Full, Waning Gibbous, Last Quarter, Waning Crescent
+   - springNeap: "Spring", "Neap" or "" (neither)
+   All times Africa/Johannesburg (SAST, GMT+2).
+   ===================================================================== */
+const DATA = [
+  ["2026-12-14", "Low 00:44","High 06:30","Low 12:32","High 18:31", "04:56","19:19", "09:28","23:07", "Waxing Crescent",""],
+  ["2026-12-15", "Low 01:26","High 07:10","Low 13:15","High 19:11", "04:57","19:19", "10:26","23:33", "Waxing Crescent",""],
+  ["2026-12-16", "Low 02:00","High 07:59","Low 14:09","High 20:02", "04:57","19:20", "11:23","23:58", "Waxing Crescent","Neap"],
+  ["2026-12-17", "Low 02:18","High 09:00","Low 15:18","High 21:11", "04:57","19:21", "12:22","--", "First Quarter","Neap"],
+  ["2026-12-18", "Low 03:27","High 10:14","Low 16:42","High 22:38", "04:58","19:21", "13:23","00:24", "Waxing Gibbous","Neap"],
+  ["2026-12-19", "High 00:02","Low 04:49","High 11:32","Low 18:00", "04:58","19:22", "14:27","00:20", "Waxing Gibbous",""],
+  ["2026-12-20", "High 01:10","Low 06:07","High 12:40","Low 19:04", "04:59","19:22", "15:36","00:48", "Waxing Gibbous",""],
+  ["2026-12-21", "High 02:00","Low 07:12","High 13:37","Low 19:57", "04:59","19:23", "16:48","02:02", "Waxing Gibbous",""],
+  ["2026-12-22", "High 02:07","Low 08:09","High 14:27","Low 20:45", "05:00","19:23", "18:03","02:48", "Waxing Gibbous","Spring"],
+  ["2026-12-23", "High 02:57","Low 08:59","High 15:14","Low 21:30", "05:00","19:24", "19:13","03:46", "Waxing Gibbous","Spring"],
+  ["2026-12-24", "High 03:44","Low 09:47","High 15:58","Low 22:13", "05:01","19:24", "20:15","04:55", "Full","Spring"],
+  ["2026-12-25", "High 04:28","Low 10:32","High 16:41","Low 22:55", "05:01","19:25", "21:06","06:10", "Waning Gibbous","Spring"],
+  ["2026-12-26", "High 05:13","Low 11:17","High 17:24","Low 23:37", "05:02","19:25", "21:48","07:26", "Waning Gibbous","Spring"],
+  ["2026-12-27", "Low 00:18","High 05:56","Low 12:01","High 18:06", "05:02","19:25", "22:23","08:40", "Waning Gibbous",""],
+  ["2026-12-28", "Low 01:01","High 06:40","Low 12:46","High 18:49", "05:03","19:26", "22:53","09:50", "Waning Gibbous",""],
+  ["2026-12-29", "Low 01:46","High 07:25","Low 13:33","High 19:34", "05:04","19:26", "23:21","10:55", "Waning Gibbous","Neap"],
+  ["2026-12-30", "Low 02:00","High 08:15","Low 14:27","High 20:25", "05:04","19:26", "23:48","11:58", "Last Quarter","Neap"],
+  ["2026-12-31", "Low 02:37","High 09:13","Low 15:33","High 21:30", "05:05","19:26", "--","13:00", "Waning Crescent","Neap"],
+  ["2027-01-01", "Low 03:35","High 10:21","Low 16:54","High 22:54", "05:06","19:27", "00:16","14:01", "Waning Crescent",""],
+  ["2027-01-02", "High 00:32","Low 05:01","High 11:48","Low 18:27", "05:07","19:27", "00:12","15:01", "Waning Crescent",""],
+  ["2027-01-03", "High 01:42","Low 06:30","High 13:03","Low 19:34", "05:07","19:27", "00:42","16:02", "Waning Crescent",""],
+  ["2027-01-04", "High 02:00","Low 07:36","High 13:57","Low 20:20", "05:08","19:27", "01:16","17:00", "Waning Crescent",""],
+  ["2027-01-05", "High 02:30","Low 08:24","High 14:39","Low 20:57", "05:09","19:27", "02:43","17:55", "Waning Crescent","Spring"],
+  ["2027-01-06", "High 03:08","Low 09:04","High 15:15","Low 21:30", "05:10","19:27", "03:32","18:45", "Waning Crescent","Spring"],
+  ["2027-01-07", "High 03:41","Low 09:39","High 15:47","Low 22:00", "05:11","19:27", "04:27","19:29", "New","Spring"],
+  ["2027-01-08", "High 04:12","Low 10:12","High 16:18","Low 22:28", "05:11","19:27", "05:24","20:07", "Waxing Crescent","Spring"],
+  ["2027-01-09", "High 04:42","Low 10:43","High 16:47","Low 22:56", "05:12","19:27", "06:23","20:40", "Waxing Crescent","Spring"],
+  ["2027-01-10", "High 05:11","Low 11:13","High 17:15","Low 23:24", "05:13","19:27", "07:21","21:10", "Waxing Crescent",""],
+  ["2027-01-11", "High 05:40","Low 11:42","High 17:43","Low 23:51", "05:14","19:27", "08:19","21:36", "Waxing Crescent",""],
+  ["2027-01-12", "Low 00:20","High 06:09","Low 12:12","High 18:12", "05:15","19:27", "09:16","22:01", "Waxing Crescent",""],
+  ["2027-01-13", "Low 00:51","High 06:40","Low 12:44","High 18:42", "05:16","19:27", "10:14","22:26", "Waxing Crescent",""],
+  ["2027-01-14", "Low 01:28","High 07:15","Low 13:20","High 19:17", "05:17","19:26", "11:13","22:53", "Waxing Crescent","Neap"],
+  ["2027-01-15", "Low 02:00","High 07:56","Low 14:06","High 20:02", "05:18","19:26", "12:14","23:22", "First Quarter","Neap"],
+  ["2027-01-16", "Low 02:16","High 08:52","Low 15:11","High 21:10", "05:19","19:26", "13:18","23:55", "Waxing Gibbous","Neap"],
+  ["2027-01-17", "Low 03:28","High 10:18","Low 16:55","High 23:05", "05:20","19:26", "14:27","--", "Waxing Gibbous",""],
+  ["2027-01-18", "High 00:58","Low 05:21","High 12:06","Low 18:42", "05:21","19:25", "15:38","00:35", "Waxing Gibbous",""],
+  ["2027-01-19", "High 02:00","Low 07:03","High 13:29","Low 19:53", "05:22","19:25", "16:48","00:33", "Waxing Gibbous",""],
+  ["2027-01-20", "High 02:08","Low 08:12","High 14:27","Low 20:44", "05:23","19:25", "17:53","02:29", "Waxing Gibbous","Spring"],
+  ["2027-01-21", "High 03:00","Low 09:03","High 15:15","Low 21:28", "05:24","19:24", "18:50","03:40", "Waxing Gibbous","Spring"],
+  ["2027-01-22", "High 03:43","Low 09:48","High 15:56","Low 22:08", "05:25","19:24", "19:37","04:56", "Full","Spring"],
+  ["2027-01-23", "High 04:24","Low 10:28","High 16:35","Low 22:46", "05:26","19:23", "20:16","06:13", "Waning Gibbous","Spring"],
+  ["2027-01-24", "High 05:02","Low 11:07","High 17:13","Low 23:22", "05:26","19:23", "20:50","07:27", "Waning Gibbous","Spring"],
+  ["2027-01-25", "High 05:39","Low 11:44","High 17:48","Low 23:56", "05:27","19:22", "21:20","08:37", "Waning Gibbous",""],
+  ["2027-01-26", "Low 00:30","High 06:14","Low 12:19","High 18:22", "05:28","19:22", "21:48","09:43", "Waning Gibbous",""],
+  ["2027-01-27", "Low 01:02","High 06:48","Low 12:53","High 18:55", "05:29","19:21", "22:17","10:47", "Waning Gibbous",""],
+  ["2027-01-28", "Low 01:35","High 07:22","Low 13:29","High 19:28", "05:30","19:20", "22:47","11:50", "Waning Gibbous","Neap"],
+  ["2027-01-29", "Low 02:00","High 07:59","Low 14:08","High 20:04", "05:31","19:20", "23:19","12:52", "Last Quarter","Neap"],
+  ["2027-01-30", "Low 02:12","High 08:46","Low 15:06","High 20:59", "05:32","19:19", "23:56","13:53", "Waning Crescent","Neap"],
+  ["2027-01-31", "Low 03:11","High 10:16","Low 17:26","High 23:45", "05:33","19:18", "--","14:53", "Waning Crescent",""],
+  ["2027-02-01", "High 01:50","Low 05:53","High 12:49","Low 19:36", "05:34","19:18", "00:39","15:49", "Waning Crescent",""],
+  ["2027-02-02", "High 02:00","Low 07:42","High 14:00","Low 20:23", "05:35","19:17", "00:36","16:41", "Waning Crescent",""],
+  ["2027-02-03", "High 02:34","Low 08:31","High 14:40","Low 20:54", "05:36","19:16", "02:20","17:27", "Waning Crescent",""],
+  ["2027-02-04", "High 03:06","Low 09:05","High 15:11","Low 21:22", "05:37","19:15", "03:17","18:07", "Waning Crescent","Spring"],
+  ["2027-02-05", "High 03:34","Low 09:34","High 15:40","Low 21:48", "05:38","19:15", "04:15","18:41", "Waning Crescent","Spring"],
+  ["2027-02-06", "High 04:00","Low 10:02","High 16:06","Low 22:13", "05:39","19:14", "05:14","19:12", "New","Spring"],
+  ["2027-02-07", "High 04:26","Low 10:29","High 16:32","Low 22:38", "05:40","19:13", "06:13","19:40", "Waxing Crescent","Spring"],
+  ["2027-02-08", "High 04:51","Low 10:55","High 16:57","Low 23:03", "05:41","19:12", "07:10","20:05", "Waxing Crescent","Spring"],
+  ["2027-02-09", "High 05:17","Low 11:20","High 17:22","Low 23:28", "05:42","19:11", "08:08","20:31", "Waxing Crescent",""],
+  ["2027-02-10", "High 05:43","Low 11:47","High 17:48","Low 23:54", "05:43","19:10", "09:07","20:56", "Waxing Crescent",""],
+  ["2027-02-11", "Low 00:22","High 06:10","Low 12:14","High 18:15", "05:44","19:09", "10:07","21:24", "Waxing Crescent",""],
+  ["2027-02-12", "Low 00:54","High 06:40","Low 12:45","High 18:46", "05:45","19:08", "11:10","21:56", "Waxing Crescent",""],
+  ["2027-02-13", "Low 01:33","High 07:15","Low 13:22","High 19:23", "05:46","19:07", "12:15","22:33", "Waxing Crescent","Neap"],
+  ["2027-02-14", "Low 02:00","High 08:00","Low 14:14","High 20:18", "05:47","19:06", "13:23","23:17", "First Quarter","Neap"],
+  ["2027-02-15", "Low 02:34","High 09:17","Low 15:58","High 22:27", "05:48","19:05", "14:31","--", "Waxing Gibbous","Neap"],
+  ["2027-02-16", "High 01:03","Low 04:59","High 11:54","Low 18:38", "05:49","19:04", "15:36","00:12", "Waxing Gibbous",""],
+  ["2027-02-17", "High 02:00","Low 07:13","High 13:32","Low 19:52", "05:50","19:03", "16:35","00:09", "Waxing Gibbous",""],
+  ["2027-02-18", "High 02:09","Low 08:15","High 14:26","Low 20:38", "05:51","19:02", "17:25","02:30", "Waxing Gibbous",""],
+  ["2027-02-19", "High 02:54","Low 09:00","High 15:08","Low 21:17", "05:52","19:01", "18:07","03:45", "Waxing Gibbous","Spring"],
+  ["2027-02-20", "High 03:32","Low 09:38","High 15:45","Low 21:53", "05:53","19:00", "18:43","05:00", "Waxing Gibbous","Spring"],
+  ["2027-02-21", "High 04:07","Low 10:13","High 16:19","Low 22:26", "05:54","18:59", "19:15","06:12", "Full","Spring"],
+  ["2027-02-22", "High 04:41","Low 10:46","High 16:52","Low 22:58", "05:54","18:58", "19:45","07:21", "Waning Gibbous","Spring"],
+  ["2027-02-23", "High 05:12","Low 11:18","High 17:23","Low 23:29", "05:55","18:56", "20:15","08:28", "Waning Gibbous","Spring"],
+  ["2027-02-24", "High 05:43","Low 11:48","High 17:52","Low 23:57", "05:56","18:55", "20:45","09:33", "Waning Gibbous",""],
+  ["2027-02-25", "Low 00:24","High 06:12","Low 12:17","High 18:19", "05:57","18:54", "21:17","10:38", "Waning Gibbous",""],
+  ["2027-02-26", "Low 00:50","High 06:39","Low 12:44","High 18:45", "05:58","18:53", "21:54","11:41", "Waning Gibbous",""],
+  ["2027-02-27", "Low 01:15","High 07:07","Low 13:12","High 19:11", "05:59","18:52", "22:35","12:42", "Waning Gibbous","Neap"],
+  ["2027-02-28", "Low 01:46","High 07:36","Low 13:45","High 19:41", "06:00","18:50", "23:21","13:41", "Last Quarter","Neap"],
+  ["2027-03-01", "Low 02:00","High 08:22","Low 15:03","High 21:35", "06:01","18:49", "--","14:34", "Waning Crescent","Neap"],
+  ["2027-03-02", "High 01:49","Low 05:20","High 12:49","Low 19:31", "06:01","18:48", "00:12","15:22", "Waning Crescent",""],
+  ["2027-03-03", "High 02:00","Low 07:48","High 13:56","Low 20:08", "06:02","18:47", "00:09","16:04", "Waning Crescent",""],
+  ["2027-03-04", "High 02:20","Low 08:22","High 14:27","Low 20:33", "06:03","18:46", "02:06","16:41", "Waning Crescent",""],
+  ["2027-03-05", "High 02:45","Low 08:49","High 14:53","Low 20:58", "06:04","18:44", "03:05","17:13", "Waning Crescent",""],
+  ["2027-03-06", "High 03:09","Low 09:14","High 15:18","Low 21:22", "06:05","18:43", "04:03","17:41", "Waning Crescent","Spring"],
+  ["2027-03-07", "High 03:34","Low 09:39","High 15:43","Low 21:46", "06:05","18:42", "05:02","18:08", "Waning Crescent","Spring"],
+  ["2027-03-08", "High 03:59","Low 10:04","High 16:07","Low 22:11", "06:06","18:40", "06:00","18:34", "New","Spring"],
+  ["2027-03-09", "High 04:23","Low 10:29","High 16:32","Low 22:36", "06:07","18:39", "06:59","19:00", "Waxing Crescent","Spring"],
+  ["2027-03-10", "High 04:49","Low 10:54","High 16:58","Low 23:02", "06:08","18:38", "08:00","19:27", "Waxing Crescent","Spring"],
+  ["2027-03-11", "High 05:16","Low 11:21","High 17:25","Low 23:29", "06:09","18:36", "09:02","19:58", "Waxing Crescent",""],
+  ["2027-03-12", "High 05:43","Low 11:49","High 17:53","Low 23:58", "06:10","18:35", "10:08","20:34", "Waxing Crescent",""],
+  ["2027-03-13", "Low 00:31","High 06:13","Low 12:20","High 18:25", "06:10","18:34", "11:15","21:16", "Waxing Crescent",""],
+  ["2027-03-14", "Low 01:12","High 06:47","Low 12:56","High 19:03", "06:11","18:32", "12:23","22:07", "Waxing Crescent","Neap"],
+  ["2027-03-15", "Low 02:00","High 07:31","Low 13:47","High 20:03", "06:12","18:31", "13:28","23:06", "First Quarter","Neap"],
+  ["2027-03-16", "Low 02:19","High 08:55","Low 15:42","High 22:40", "06:13","18:30", "14:27","--", "Waxing Gibbous","Neap"],
+  ["2027-03-17", "High 00:59","Low 05:24","High 12:00","Low 18:29", "06:13","18:28", "15:18","00:14", "Waxing Gibbous",""],
+  ["2027-03-18", "High 01:54","Low 07:14","High 13:26","Low 19:36", "06:14","18:27", "16:01","00:11", "Waxing Gibbous",""],
+  ["2027-03-19", "High 02:00","Low 08:04","High 14:13","Low 20:19", "06:15","18:26", "16:39","02:39", "Waxing Gibbous",""],
+  ["2027-03-20", "High 02:35","Low 08:43","High 14:50","Low 20:56", "06:16","18:24", "17:11","03:50", "Waxing Gibbous","Spring"],
+  ["2027-03-21", "High 03:10","Low 09:18","High 15:24","Low 21:29", "06:16","18:23", "17:42","04:59", "Waxing Gibbous","Spring"],
+  ["2027-03-22", "High 03:42","Low 09:50","High 15:56","Low 22:00", "06:17","18:22", "18:11","06:07", "Full","Spring"],
+  ["2027-03-23", "High 04:13","Low 10:20","High 16:27","Low 22:31", "06:18","18:20", "18:41","07:13", "Waning Gibbous","Spring"],
+  ["2027-03-24", "High 04:43","Low 10:50","High 16:56","Low 22:59", "06:19","18:19", "19:14","08:19", "Waning Gibbous","Spring"],
+  ["2027-03-25", "High 05:12","Low 11:18","High 17:23","Low 23:26", "06:20","18:18", "19:49","09:24", "Waning Gibbous",""],
+  ["2027-03-26", "High 05:38","Low 11:44","High 17:49","Low 23:53", "06:20","18:16", "20:29","10:28", "Waning Gibbous",""],
+  ["2027-03-27", "Low 00:18","High 06:05","Low 12:11","High 18:16", "06:21","18:15", "21:14","11:29", "Waning Gibbous",""],
+  ["2027-03-28", "Low 00:45","High 06:30","Low 12:37","High 18:43", "06:22","18:14", "22:04","12:25", "Waning Gibbous",""],
+  ["2027-03-29", "Low 01:21","High 06:58","Low 13:08","High 19:17", "06:22","18:12", "22:58","13:16", "Waning Gibbous","Neap"],
+  ["2027-03-30", "Low 02:00","High 07:37","Low 14:03","High 20:52", "06:23","18:11", "23:56","14:00", "Last Quarter","Neap"],
+  ["2027-03-31", "High 00:53","Low 04:14","High 11:32","Low 18:14", "06:24","18:10", "--","14:38", "Waning Crescent","Neap"],
+  ["2027-04-01", "High 01:35","Low 07:11","High 13:15","Low 19:18", "06:25","18:08", "00:54","15:12", "Waning Crescent",""],
+  ["2027-04-02", "High 02:00","Low 07:47","High 13:50","Low 19:50", "06:25","18:07", "00:50","15:42", "Waning Crescent",""],
+  ["2027-04-03", "High 02:05","Low 08:14","High 14:18","Low 20:18", "06:26","18:06", "02:50","16:09", "Waning Crescent",""],
+  ["2027-04-04", "High 02:31","Low 08:40","High 14:44","Low 20:45", "06:27","18:04", "03:48","16:35", "Waning Crescent",""],
+  ["2027-04-05", "High 02:58","Low 09:06","High 15:11","Low 21:12", "06:28","18:03", "04:47","17:01", "Waning Crescent","Spring"],
+  ["2027-04-06", "High 03:25","Low 09:33","High 15:38","Low 21:40", "06:28","18:02", "05:48","17:28", "Waning Crescent","Spring"],
+  ["2027-04-07", "High 03:53","Low 10:00","High 16:06","Low 22:09", "06:29","18:00", "06:50","17:59", "New","Spring"],
+  ["2027-04-08", "High 04:21","Low 10:29","High 16:35","Low 22:39", "06:30","17:59", "07:56","18:33", "Waxing Crescent","Spring"],
+  ["2027-04-09", "High 04:51","Low 10:59","High 17:07","Low 23:10", "06:31","17:58", "09:05","19:14", "Waxing Crescent","Spring"],
+  ["2027-04-10", "High 05:23","Low 11:31","High 17:40","Low 23:45", "06:31","17:57", "10:14","20:03", "Waxing Crescent",""],
+  ["2027-04-11", "Low 00:24","High 05:57","Low 12:07","High 18:19", "06:32","17:55", "11:21","21:01", "Waxing Crescent",""],
+  ["2027-04-12", "Low 01:16","High 06:37","Low 12:49","High 19:07", "06:33","17:54", "12:22","22:07", "Waxing Crescent",""],
+  ["2027-04-13", "Low 02:00","High 07:30","Low 13:51","High 20:24", "06:34","17:53", "13:15","23:17", "Waxing Crescent","Neap"],
+  ["2027-04-14", "Low 02:49","High 09:12","Low 15:50","High 22:45", "06:34","17:52", "14:00","--", "First Quarter","Neap"],
+  ["2027-04-15", "High 00:28","Low 05:22","High 11:40","Low 17:56", "06:35","17:50", "14:38","00:28", "Waxing Gibbous","Neap"],
+  ["2027-04-16", "High 01:24","Low 06:49","High 12:58","Low 19:03", "06:36","17:49", "15:11","00:24", "Waxing Gibbous",""],
+  ["2027-04-17", "High 02:00","Low 07:38","High 13:45","Low 19:49", "06:37","17:48", "15:42","02:45", "Waxing Gibbous",""],
+  ["2027-04-18", "High 02:05","Low 08:17","High 14:24","Low 20:27", "06:37","17:47", "16:11","03:51", "Waxing Gibbous",""],
+  ["2027-04-19", "High 02:41","Low 08:51","High 14:58","Low 21:01", "06:38","17:46", "16:40","04:56", "Waxing Gibbous","Spring"],
+  ["2027-04-20", "High 03:14","Low 09:24","High 15:31","Low 21:33", "06:39","17:44", "17:11","06:01", "Waxing Gibbous","Spring"],
+  ["2027-04-21", "High 03:45","Low 09:54","High 16:01","Low 22:03", "06:40","17:43", "17:44","07:07", "Full","Spring"],
+  ["2027-04-22", "High 04:15","Low 10:24","High 16:31","Low 22:33", "06:40","17:42", "18:23","08:11", "Waning Gibbous","Spring"],
+  ["2027-04-23", "High 04:44","Low 10:52","High 17:00","Low 23:02", "06:41","17:41", "19:06","09:14", "Waning Gibbous","Spring"],
+  ["2027-04-24", "High 05:12","Low 11:21","High 17:30","Low 23:32", "06:42","17:40", "19:55","10:14", "Waning Gibbous",""],
+  ["2027-04-25", "Low 00:03","High 05:41","Low 11:50","High 18:01", "06:43","17:39", "20:48","11:07", "Waning Gibbous",""],
+  ["2027-04-26", "Low 00:39","High 06:11","Low 12:21","High 18:36", "06:43","17:38", "21:45","11:55", "Waning Gibbous",""],
+  ["2027-04-27", "Low 01:32","High 06:45","Low 12:59","High 19:22", "06:44","17:37", "22:43","12:35", "Waning Gibbous","Neap"],
+  ["2027-04-28", "Low 02:00","High 07:36","Low 13:58","High 20:47", "06:45","17:36", "23:41","13:11", "Last Quarter","Neap"],
+  ["2027-04-29", "Low 03:22","High 09:32","Low 16:00","High 23:02", "06:46","17:35", "--","13:41", "Waning Crescent","Neap"],
+  ["2027-04-30", "High 00:21","Low 05:41","High 11:45","Low 17:48", "06:46","17:34", "00:39","14:09", "Waning Crescent",""],
+  ["2027-05-01", "High 01:07","Low 06:44","High 12:47","Low 18:45", "06:47","17:33", "00:35","14:35", "Waning Crescent",""],
+  ["2027-05-02", "High 01:43","Low 07:24","High 13:27","Low 19:26", "06:48","17:32", "02:33","15:01", "Waning Crescent",""],
+  ["2027-05-03", "High 02:00","Low 07:57","High 14:02","Low 20:02", "06:49","17:31", "03:32","15:27", "Waning Crescent",""],
+  ["2027-05-04", "High 02:17","Low 08:30","High 14:35","Low 20:36", "06:49","17:30", "04:34","15:56", "Waning Crescent","Spring"],
+  ["2027-05-05", "High 02:50","Low 09:02","High 15:09","Low 21:11", "06:50","17:29", "05:39","16:29", "Waning Crescent","Spring"],
+  ["2027-05-06", "High 03:24","Low 09:35","High 15:44","Low 21:46", "06:51","17:28", "06:47","17:08", "New","Spring"],
+  ["2027-05-07", "High 03:59","Low 10:09","High 16:20","Low 22:23", "06:52","17:27", "07:58","17:55", "Waxing Crescent","Spring"],
+  ["2027-05-08", "High 04:35","Low 10:46","High 16:58","Low 23:02", "06:52","17:26", "09:08","18:52", "Waxing Crescent","Spring"],
+  ["2027-05-09", "High 05:13","Low 11:25","High 17:40","Low 23:45", "06:53","17:25", "10:14","19:57", "Waxing Crescent",""],
+  ["2027-05-10", "Low 00:34","High 05:54","Low 12:08","High 18:26", "06:54","17:24", "11:11","21:08", "Waxing Crescent",""],
+  ["2027-05-11", "Low 01:36","High 06:43","Low 12:58","High 19:23", "06:54","17:24", "11:59","22:20", "Waxing Crescent",""],
+  ["2027-05-12", "Low 02:00","High 07:44","Low 14:03","High 20:39", "06:55","17:23", "12:40","23:31", "Waxing Crescent","Neap"],
+  ["2027-05-13", "Low 03:02","High 09:11","Low 15:31","High 22:14", "06:56","17:22", "13:14","--", "First Quarter","Neap"],
+  ["2027-05-14", "Low 04:44","High 10:54","Low 17:05","High 23:40", "06:57","17:21", "13:44","00:38", "Waxing Gibbous","Neap"],
+  ["2027-05-15", "High 00:42","Low 06:05","High 12:13","Low 18:17", "06:57","17:21", "14:13","00:34", "Waxing Gibbous",""],
+  ["2027-05-16", "High 01:30","Low 07:02","High 13:10","Low 19:11", "06:58","17:20", "14:42","02:47", "Waxing Gibbous",""],
+  ["2027-05-17", "High 02:00","Low 07:47","High 13:54","Low 19:55", "06:59","17:19", "15:11","03:50", "Waxing Gibbous",""],
+  ["2027-05-18", "High 02:11","Low 08:25","High 14:33","Low 20:33", "07:00","17:19", "15:43","04:54", "Waxing Gibbous","Spring"],
+  ["2027-05-19", "High 02:47","Low 09:00","High 15:08","Low 21:08", "07:00","17:18", "16:19","05:58", "Waxing Gibbous","Spring"],
+  ["2027-05-20", "High 03:21","Low 09:33","High 15:42","Low 21:42", "07:01","17:18", "17:00","07:01", "Full","Spring"],
+  ["2027-05-21", "High 03:53","Low 10:05","High 16:15","Low 22:16", "07:02","17:17", "17:47","08:02", "Waning Gibbous","Spring"],
+  ["2027-05-22", "High 04:25","Low 10:36","High 16:48","Low 22:49", "07:02","17:16", "18:39","08:58", "Waning Gibbous","Spring"],
+  ["2027-05-23", "High 04:57","Low 11:08","High 17:21","Low 23:23", "07:03","17:16", "19:35","09:48", "Waning Gibbous",""],
+  ["2027-05-24", "Low 00:00","High 05:30","Low 11:40","High 17:57", "07:04","17:15", "20:33","10:32", "Waning Gibbous",""],
+  ["2027-05-25", "Low 00:41","High 06:04","Low 12:15","High 18:35", "07:04","17:15", "21:31","11:09", "Waning Gibbous",""],
+  ["2027-05-26", "Low 01:30","High 06:42","Low 12:54","High 19:20", "07:05","17:14", "22:29","11:42", "Waning Gibbous",""],
+  ["2027-05-27", "Low 02:00","High 07:29","Low 13:41","High 20:17", "07:06","17:14", "23:25","12:10", "Waning Gibbous","Neap"],
+  ["2027-05-28", "Low 02:35","High 08:32","Low 14:44","High 21:29", "07:06","17:14", "--","12:36", "Last Quarter","Neap"],
+  ["2027-05-29", "Low 03:57","High 09:55","Low 16:04","High 22:47", "07:07","17:13", "00:22","13:02", "Waning Crescent","Neap"],
+  ["2027-05-30", "Low 05:17","High 11:18","Low 17:21","High 23:54", "07:08","17:13", "00:18","13:27", "Waning Crescent",""],
+  ["2027-05-31", "High 00:49","Low 06:20","High 12:24","Low 18:24", "07:08","17:13", "02:17","13:54", "Waning Crescent",""],
+  ["2027-06-01", "High 01:37","Low 07:10","High 13:16","Low 19:17", "07:09","17:12", "03:19","14:25", "Waning Crescent",""],
+  ["2027-06-02", "High 02:00","Low 07:54","High 14:03","Low 20:04", "07:09","17:12", "04:25","15:00", "Waning Crescent","Spring"],
+  ["2027-06-03", "High 02:21","Low 08:36","High 14:47","Low 20:49", "07:10","17:12", "05:35","15:44", "Waning Crescent","Spring"],
+  ["2027-06-04", "High 03:03","Low 09:18","High 15:30","Low 21:34", "07:10","17:12", "06:47","16:36", "New","Spring"],
+  ["2027-06-05", "High 03:45","Low 09:59","High 16:14","Low 22:18", "07:11","17:11", "07:56","17:39", "Waxing Crescent","Spring"],
+  ["2027-06-06", "High 04:28","Low 10:41","High 16:58","Low 23:03", "07:11","17:11", "08:59","18:51", "Waxing Crescent","Spring"],
+  ["2027-06-07", "High 05:12","Low 11:24","High 17:43","Low 23:50", "07:12","17:11", "09:53","20:05", "Waxing Crescent",""],
+  ["2027-06-08", "Low 00:40","High 05:57","Low 12:09","High 18:31", "07:12","17:11", "10:38","21:19", "Waxing Crescent",""],
+  ["2027-06-09", "Low 01:35","High 06:45","Low 12:58","High 19:23", "07:13","17:11", "11:15","22:30", "Waxing Crescent",""],
+  ["2027-06-10", "Low 02:00","High 07:39","Low 13:51","High 20:21", "07:13","17:11", "11:47","23:37", "Waxing Crescent","Neap"],
+  ["2027-06-11", "Low 02:38","High 08:42","Low 14:53","High 21:28", "07:14","17:11", "12:17","--", "First Quarter","Neap"],
+  ["2027-06-12", "Low 03:51","High 09:56","Low 16:05","High 22:41", "07:14","17:11", "12:45","00:41", "Waxing Gibbous","Neap"],
+  ["2027-06-13", "Low 05:10","High 11:17","Low 17:22","High 23:53", "07:15","17:11", "13:14","00:37", "Waxing Gibbous",""],
+  ["2027-06-14", "High 00:54","Low 06:20","High 12:29","Low 18:30", "07:15","17:11", "13:45","02:47", "Waxing Gibbous",""],
+  ["2027-06-15", "High 01:45","Low 07:18","High 13:27","Low 19:26", "07:15","17:11", "14:19","03:50", "Waxing Gibbous",""],
+  ["2027-06-16", "High 02:00","Low 08:05","High 14:15","Low 20:13", "07:16","17:11", "14:58","04:52", "Waxing Gibbous",""],
+  ["2027-06-17", "High 02:28","Low 08:45","High 14:56","Low 20:55", "07:16","17:11", "15:42","05:53", "Waxing Gibbous","Spring"],
+  ["2027-06-18", "High 03:06","Low 09:21","High 15:34","Low 21:33", "07:16","17:11", "16:32","06:51", "Waxing Gibbous","Spring"],
+  ["2027-06-19", "High 03:42","Low 09:55","High 16:09","Low 22:10", "07:17","17:12", "17:27","07:43", "Full","Spring"],
+  ["2027-06-20", "High 04:17","Low 10:28","High 16:42","Low 22:44", "07:17","17:12", "18:24","08:29", "Waning Gibbous","Spring"],
+  ["2027-06-21", "High 04:50","Low 11:00","High 17:16","Low 23:19", "07:17","17:12", "19:23","09:08", "Waning Gibbous","Spring"],
+  ["2027-06-22", "High 05:22","Low 11:31","High 17:49","Low 23:53", "07:17","17:12", "20:21","09:42", "Waning Gibbous",""],
+  ["2027-06-23", "Low 00:29","High 05:55","Low 12:03","High 18:23", "07:18","17:12", "21:17","10:12", "Waning Gibbous",""],
+  ["2027-06-24", "Low 01:06","High 06:28","Low 12:35","High 18:58", "07:18","17:13", "22:13","10:39", "Waning Gibbous",""],
+  ["2027-06-25", "Low 01:48","High 07:03","Low 13:11","High 19:37", "07:18","17:13", "23:09","11:04", "Waning Gibbous",""],
+  ["2027-06-26", "Low 02:00","High 07:45","Low 13:52","High 20:24", "07:18","17:13", "--","11:29", "Waning Gibbous","Neap"],
+  ["2027-06-27", "Low 02:40","High 08:36","Low 14:45","High 21:23", "07:18","17:14", "00:06","11:55", "Last Quarter","Neap"],
+  ["2027-06-28", "Low 03:46","High 09:46","Low 15:55","High 22:36", "07:18","17:14", "01:04","12:23", "Waning Crescent","Neap"],
+  ["2027-06-29", "Low 05:07","High 11:13","Low 17:19","High 23:55", "07:18","17:14", "02:07","12:55", "Waning Crescent",""],
+  ["2027-06-30", "High 01:05","Low 06:24","High 12:36","Low 18:40", "07:18","17:15", "03:13","13:33", "Waning Crescent",""],
+  ["2027-07-01", "High 02:00","Low 07:29","High 13:42","Low 19:46", "07:18","17:15", "04:23","14:20", "Waning Crescent",""],
+  ["2027-07-02", "High 02:03","Low 08:22","High 14:37","Low 20:41", "07:18","17:15", "05:33","15:18", "Waning Crescent","Spring"],
+  ["2027-07-03", "High 02:54","Low 09:09","High 15:26","Low 21:31", "07:18","17:16", "06:40","16:26", "Waning Crescent","Spring"],
+  ["2027-07-04", "High 03:40","Low 09:53","High 16:11","Low 22:17", "07:18","17:16", "07:39","17:41", "New","Spring"],
+  ["2027-07-05", "High 04:24","Low 10:36","High 16:54","Low 23:01", "07:18","17:17", "08:29","18:58", "Waxing Crescent","Spring"],
+  ["2027-07-06", "High 05:07","Low 11:17","High 17:37","Low 23:44", "07:18","17:17", "09:11","20:12", "Waxing Crescent","Spring"],
+  ["2027-07-07", "Low 00:27","High 05:49","Low 11:59","High 18:19", "07:18","17:18", "09:47","21:24", "Waxing Crescent",""],
+  ["2027-07-08", "Low 01:11","High 06:31","Low 12:40","High 19:01", "07:17","17:18", "10:18","22:31", "Waxing Crescent",""],
+  ["2027-07-09", "Low 01:58","High 07:14","Low 13:22","High 19:46", "07:17","17:19", "10:48","23:36", "Waxing Crescent","Neap"],
+  ["2027-07-10", "Low 02:00","High 08:00","Low 14:08","High 20:35", "07:17","17:19", "11:17","--", "First Quarter","Neap"],
+  ["2027-07-11", "Low 02:52","High 08:54","Low 15:01","High 21:36", "07:17","17:20", "11:48","00:40", "Waxing Gibbous","Neap"],
+  ["2027-07-12", "Low 04:02","High 10:08","Low 16:15","High 22:55", "07:16","17:21", "12:21","00:36", "Waxing Gibbous",""],
+  ["2027-07-13", "High 00:24","Low 05:34","High 11:48","Low 17:50", "07:16","17:21", "12:58","02:46", "Waxing Gibbous",""],
+  ["2027-07-14", "High 01:33","Low 06:59","High 13:15","Low 19:13", "07:16","17:22", "13:41","03:47", "Waxing Gibbous",""],
+  ["2027-07-15", "High 02:00","Low 07:58","High 14:13","Low 20:11", "07:15","17:22", "14:29","04:45", "Waxing Gibbous",""],
+  ["2027-07-16", "High 02:23","Low 08:41","High 14:55","Low 20:55", "07:15","17:23", "15:21","05:39", "Waxing Gibbous","Spring"],
+  ["2027-07-17", "High 03:03","Low 09:16","High 15:30","Low 21:31", "07:14","17:23", "16:18","06:26", "Waxing Gibbous","Spring"],
+  ["2027-07-18", "High 03:37","Low 09:48","High 16:02","Low 22:04", "07:14","17:24", "17:16","07:07", "Full","Spring"],
+  ["2027-07-19", "High 04:09","Low 10:17","High 16:32","Low 22:35", "07:14","17:25", "18:14","07:43", "Waning Gibbous","Spring"],
+  ["2027-07-20", "High 04:39","Low 10:45","High 17:01","Low 23:05", "07:13","17:25", "19:11","08:14", "Waning Gibbous","Spring"],
+  ["2027-07-21", "High 05:07","Low 11:13","High 17:29","Low 23:34", "07:13","17:26", "20:07","08:42", "Waning Gibbous",""],
+  ["2027-07-22", "Low 00:02","High 05:35","Low 11:39","High 17:57", "07:12","17:27", "21:03","09:08", "Waning Gibbous",""],
+  ["2027-07-23", "Low 00:32","High 06:02","Low 12:06","High 18:25", "07:11","17:27", "21:59","09:33", "Waning Gibbous",""],
+  ["2027-07-24", "Low 01:04","High 06:31","Low 12:35","High 18:56", "07:11","17:28", "22:56","09:58", "Waning Gibbous",""],
+  ["2027-07-25", "Low 01:42","High 07:02","Low 13:08","High 19:32", "07:10","17:29", "23:55","10:25", "Waning Gibbous","Neap"],
+  ["2027-07-26", "Low 02:00","High 07:41","Low 13:48","High 20:17", "07:09","17:29", "--","10:54", "Last Quarter","Neap"],
+  ["2027-07-27", "Low 02:34","High 08:36","Low 14:46","High 21:25", "07:09","17:30", "00:57","11:29", "Waning Crescent","Neap"],
+  ["2027-07-28", "Low 03:56","High 10:10","Low 16:24","High 23:09", "07:08","17:31", "02:04","12:11", "Waning Crescent",""],
+  ["2027-07-29", "High 00:51","Low 05:52","High 12:16","Low 18:25", "07:07","17:31", "03:12","13:01", "Waning Crescent",""],
+  ["2027-07-30", "High 01:59","Low 07:18","High 13:39","Low 19:45", "07:07","17:32", "04:19","14:03", "Waning Crescent",""],
+  ["2027-07-31", "High 02:00","Low 08:16","High 14:35","Low 20:41", "07:06","17:33", "05:21","15:13", "Waning Crescent","Spring"],
+  ["2027-08-01", "High 02:50","Low 09:02","High 15:20","Low 21:26", "07:05","17:33", "06:15","16:29", "Waning Crescent","Spring"],
+  ["2027-08-02", "High 03:34","Low 09:43","High 16:01","Low 22:08", "07:04","17:34", "07:01","17:46", "New","Spring"],
+  ["2027-08-03", "High 04:14","Low 10:22","High 16:39","Low 22:47", "07:03","17:35", "07:40","19:01", "Waxing Crescent","Spring"],
+  ["2027-08-04", "High 04:52","Low 11:00","High 17:17","Low 23:24", "07:03","17:35", "08:15","20:12", "Waxing Crescent","Spring"],
+  ["2027-08-05", "Low 00:01","High 05:29","Low 11:36","High 17:53", "07:02","17:36", "08:47","21:21", "Waxing Crescent",""],
+  ["2027-08-06", "Low 00:37","High 06:05","Low 12:11","High 18:28", "07:01","17:37", "09:17","22:28", "Waxing Crescent",""],
+  ["2027-08-07", "Low 01:13","High 06:40","Low 12:45","High 19:04", "07:00","17:38", "09:48","23:33", "Waxing Crescent",""],
+  ["2027-08-08", "Low 01:53","High 07:16","Low 13:20","High 19:41", "06:59","17:38", "10:22","--", "Waxing Crescent","Neap"],
+  ["2027-08-09", "Low 02:00","High 07:55","Low 13:58","High 20:26", "06:58","17:39", "10:58","00:38", "First Quarter","Neap"],
+  ["2027-08-10", "Low 02:47","High 08:51","Low 14:55","High 21:41", "06:57","17:40", "11:39","00:34", "Waxing Gibbous","Neap"],
+  ["2027-08-11", "High 00:11","Low 04:37","High 11:11","Low 17:23", "06:56","17:40", "12:26","02:40", "Waxing Gibbous",""],
+  ["2027-08-12", "High 01:39","Low 07:00","High 13:27","Low 19:26", "06:55","17:41", "13:17","03:34", "Waxing Gibbous",""],
+  ["2027-08-13", "High 02:00","Low 07:59","High 14:17","Low 20:18", "06:54","17:42", "14:12","04:24", "Waxing Gibbous",""],
+  ["2027-08-14", "High 02:23","Low 08:35","High 14:50","Low 20:52", "06:53","17:42", "15:09","05:07", "Waxing Gibbous",""],
+  ["2027-08-15", "High 02:56","Low 09:03","High 15:18","Low 21:21", "06:52","17:43", "16:07","05:44", "Waxing Gibbous","Spring"],
+  ["2027-08-16", "High 03:25","Low 09:30","High 15:44","Low 21:49", "06:51","17:44", "17:05","06:16", "Waxing Gibbous","Spring"],
+  ["2027-08-17", "High 03:52","Low 09:56","High 16:10","Low 22:15", "06:50","17:44", "18:02","06:45", "Full","Spring"],
+  ["2027-08-18", "High 04:17","Low 10:21","High 16:35","Low 22:40", "06:48","17:45", "18:58","07:12", "Waning Gibbous","Spring"],
+  ["2027-08-19", "High 04:42","Low 10:45","High 17:00","Low 23:06", "06:47","17:46", "19:54","07:37", "Waning Gibbous","Spring"],
+  ["2027-08-20", "High 05:07","Low 11:10","High 17:25","Low 23:31", "06:46","17:47", "20:50","08:02", "Waning Gibbous",""],
+  ["2027-08-21", "High 05:32","Low 11:35","High 17:51","Low 23:57", "06:45","17:47", "21:49","08:28", "Waning Gibbous",""],
+  ["2027-08-22", "Low 00:25","High 05:58","Low 12:01","High 18:18", "06:44","17:48", "22:50","08:57", "Waning Gibbous",""],
+  ["2027-08-23", "Low 00:59","High 06:27","Low 12:31","High 18:49", "06:43","17:49", "23:53","09:29", "Waning Gibbous",""],
+  ["2027-08-24", "Low 01:44","High 07:01","Low 13:06","High 19:29", "06:41","17:49", "--","10:07", "Waning Gibbous","Neap"],
+  ["2027-08-25", "Low 02:00","High 07:51","Low 13:59","High 20:30", "06:40","17:50", "00:59","10:53", "Last Quarter","Neap"],
+  ["2027-08-26", "Low 03:05","High 09:35","Low 16:00","High 22:50", "06:39","17:51", "02:04","11:48", "Waning Crescent","Neap"],
+  ["2027-08-27", "High 00:55","Low 05:43","High 12:23","Low 18:39", "06:38","17:51", "03:06","12:53", "Waning Crescent",""],
+  ["2027-08-28", "High 01:56","Low 07:15","High 13:39","Low 19:48", "06:36","17:52", "04:02","14:04", "Waning Crescent",""],
+  ["2027-08-29", "High 02:00","Low 08:07","High 14:26","Low 20:34", "06:35","17:53", "04:50","15:19", "Waning Crescent","Spring"],
+  ["2027-08-30", "High 02:41","Low 08:48","High 15:05","Low 21:13", "06:34","17:53", "05:32","16:33", "Waning Crescent","Spring"],
+  ["2027-08-31", "High 03:19","Low 09:25","High 15:41","Low 21:50", "06:33","17:54", "06:08","17:47", "New","Spring"],
+  ["2027-09-01", "High 03:55","Low 10:01","High 16:16","Low 22:24", "06:31","17:55", "06:42","18:58", "Waxing Crescent","Spring"],
+  ["2027-09-02", "High 04:29","Low 10:34","High 16:49","Low 22:57", "06:30","17:55", "07:13","20:07", "Waxing Crescent","Spring"],
+  ["2027-09-03", "High 05:03","Low 11:07","High 17:22","Low 23:30", "06:29","17:56", "07:45","21:16", "Waxing Crescent",""],
+  ["2027-09-04", "Low 00:01","High 05:34","Low 11:38","High 17:53", "06:27","17:57", "08:19","22:23", "Waxing Crescent",""],
+  ["2027-09-05", "Low 00:31","High 06:05","Low 12:08","High 18:23", "06:26","17:57", "08:55","23:28", "Waxing Crescent",""],
+  ["2027-09-06", "Low 01:03","High 06:35","Low 12:36","High 18:52", "06:25","17:58", "09:36","--", "Waxing Crescent","Neap"],
+  ["2027-09-07", "Low 01:41","High 07:06","Low 13:06","High 19:24", "06:23","17:59", "10:21","00:31", "First Quarter","Neap"],
+  ["2027-09-08", "Low 02:00","High 07:47","Low 13:45","High 20:15", "06:22","17:59", "11:11","00:26", "Waxing Gibbous","Neap"],
+  ["2027-09-09", "High 00:15","Low 03:14","High 10:44","Low 17:38", "06:21","18:00", "12:05","02:19", "Waxing Gibbous",""],
+  ["2027-09-10", "High 01:34","Low 06:55","High 13:27","Low 19:33", "06:19","18:01", "13:02","03:05", "Waxing Gibbous",""],
+  ["2027-09-11", "High 02:00","Low 07:42","High 14:01","Low 20:07", "06:18","18:01", "14:00","03:44", "Waxing Gibbous",""],
+  ["2027-09-12", "High 02:08","Low 08:12","High 14:26","Low 20:33", "06:17","18:02", "14:57","04:17", "Waxing Gibbous",""],
+  ["2027-09-13", "High 02:35","Low 08:37","High 14:51","Low 20:58", "06:15","18:03", "15:54","04:47", "Waxing Gibbous",""],
+  ["2027-09-14", "High 03:00","Low 09:01","High 15:15","Low 21:22", "06:14","18:03", "16:51","05:15", "Waxing Gibbous","Spring"],
+  ["2027-09-15", "High 03:25","Low 09:26","High 15:39","Low 21:47", "06:13","18:04", "17:47","05:40", "Waxing Gibbous","Spring"],
+  ["2027-09-16", "High 03:49","Low 09:50","High 16:04","Low 22:11", "06:11","18:05", "18:44","06:06", "Full","Spring"],
+  ["2027-09-17", "High 04:14","Low 10:15","High 16:28","Low 22:36", "06:10","18:05", "19:43","06:32", "Waning Gibbous","Spring"],
+  ["2027-09-18", "High 04:38","Low 10:40","High 16:54","Low 23:01", "06:08","18:06", "20:43","07:00", "Waning Gibbous","Spring"],
+  ["2027-09-19", "High 05:04","Low 11:06","High 17:20","Low 23:28", "06:07","18:07", "21:46","07:31", "Waning Gibbous",""],
+  ["2027-09-20", "High 05:31","Low 11:33","High 17:47","Low 23:57", "06:06","18:07", "22:51","08:08", "Waning Gibbous",""],
+  ["2027-09-21", "Low 00:31","High 06:02","Low 12:04","High 18:19", "06:04","18:08", "23:56","08:51", "Waning Gibbous",""],
+  ["2027-09-22", "Low 01:17","High 06:39","Low 12:42","High 18:58", "06:05","18:13", "02:09","10:42", "Waning Gibbous","Neap"],
+  ["2027-09-23", "Low 02:00","High 07:35","Low 13:42","High 20:05", "06:04","18:14", "02:00","11:49", "Last Quarter","Neap"],
+  ["2027-09-24", "Low 02:48","High 09:48","Low 16:29","High 23:00", "06:03","18:15", "02:49","13:01", "Waning Crescent","Neap"],
+  ["2027-09-25", "High 00:48","Low 05:38","High 12:22","Low 18:42", "06:01","18:16", "03:32","14:15", "Waning Crescent",""],
+  ["2027-09-26", "High 01:41","Low 06:59","High 13:23","Low 19:36", "06:00","18:16", "04:09","15:28", "Waning Crescent",""],
+  ["2027-09-27", "High 02:00","Low 07:46","High 14:05","Low 20:17", "05:58","18:17", "04:42","16:39", "Waning Crescent",""],
+  ["2027-09-28", "High 02:21","Low 08:26","High 14:42","Low 20:52", "05:57","18:18", "05:13","17:48", "Waning Crescent","Spring"],
+  ["2027-09-29", "High 02:58","Low 09:01","High 15:16","Low 21:26", "05:56","18:18", "05:44","18:57", "Waning Crescent","Spring"],
+  ["2027-09-30", "High 03:32","Low 09:35","High 15:49","Low 21:58", "05:54","18:19", "06:16","20:06", "New","Spring"],
+  ["2027-10-01", "High 04:04","Low 10:07","High 16:21","Low 22:30", "05:53","18:20", "06:51","21:14", "Waxing Crescent","Spring"],
+  ["2027-10-02", "High 04:36","Low 10:38","High 16:51","Low 23:00", "05:52","18:21", "07:30","22:21", "Waxing Crescent","Spring"],
+  ["2027-10-03", "High 05:06","Low 11:07","High 17:20","Low 23:29", "05:50","18:21", "08:15","23:25", "Waxing Crescent",""],
+  ["2027-10-04", "High 05:35","Low 11:36","High 17:48","Low 23:58", "05:49","18:22", "09:04","--", "Waxing Crescent",""],
+  ["2027-10-05", "Low 00:28","High 06:05","Low 12:04","High 18:16", "05:48","18:23", "09:58","00:23", "Waxing Crescent",""],
+  ["2027-10-06", "Low 01:03","High 06:37","Low 12:34","High 18:45", "05:46","18:24", "10:56","01:13", "Waxing Crescent","Neap"],
+  ["2027-10-07", "Low 02:00","High 07:20","Low 13:17","High 19:28", "05:45","18:24", "11:54","01:01", "First Quarter","Neap"],
+  ["2027-10-08", "Low 02:13","High 09:41","Low 16:54","High 23:11", "05:44","18:25", "12:53","02:22", "Waxing Gibbous","Neap"],
+  ["2027-10-09", "High 00:54","Low 05:48","High 12:38","Low 18:59", "05:42","18:26", "13:50","02:53", "Waxing Gibbous",""],
+  ["2027-10-10", "High 01:32","Low 06:55","High 13:19","Low 19:33", "05:41","18:27", "14:46","03:21", "Waxing Gibbous",""],
+  ["2027-10-11", "High 02:00","Low 07:29","High 13:47","Low 19:59", "05:40","18:27", "15:42","03:47", "Waxing Gibbous",""],
+  ["2027-10-12", "High 02:00","Low 07:58","High 14:14","Low 20:25", "05:39","18:28", "16:38","04:12", "Waxing Gibbous",""],
+  ["2027-10-13", "High 02:26","Low 08:25","High 14:40","Low 20:50", "05:37","18:29", "17:35","04:37", "Waxing Gibbous","Spring"],
+  ["2027-10-14", "High 02:52","Low 08:52","High 15:06","Low 21:15", "05:36","18:30", "18:35","05:05", "Waxing Gibbous","Spring"],
+  ["2027-10-15", "High 03:19","Low 09:18","High 15:32","Low 21:42", "05:35","18:31", "19:38","05:35", "Full","Spring"],
+  ["2027-10-16", "High 03:46","Low 09:46","High 16:00","Low 22:09", "05:34","18:31", "20:44","06:09", "Waning Gibbous","Spring"],
+  ["2027-10-17", "High 04:14","Low 10:15","High 16:28","Low 22:38", "05:32","18:32", "21:52","06:50", "Waning Gibbous","Spring"],
+  ["2027-10-18", "High 04:44","Low 10:45","High 16:58","Low 23:09", "05:31","18:33", "22:59","07:39", "Waning Gibbous",""],
+  ["2027-10-19", "High 05:17","Low 11:18","High 17:30","Low 23:42", "05:27","18:29", "22:53","07:39", "Waning Gibbous",""],
+  ["2027-10-20", "Low 00:22","High 05:54","Low 11:56","High 18:07", "05:26","18:30", "23:52","08:37", "Waning Gibbous",""],
+  ["2027-10-21", "Low 01:17","High 06:40","Low 12:44","High 18:54", "05:25","18:31", "--","09:41", "Waning Gibbous","Neap"],
+  ["2027-10-22", "Low 02:00","High 07:50","Low 14:03","High 20:16", "05:24","18:32", "00:43","10:50", "Last Quarter","Neap"],
+  ["2027-10-23", "Low 02:55","High 09:57","Low 16:33","High 22:43", "05:23","18:32", "00:37","12:00", "Waning Crescent","Neap"],
+  ["2027-10-24", "High 00:20","Low 05:07","High 11:51","Low 18:16", "05:21","18:33", "02:02","13:10", "Waning Crescent",""],
+  ["2027-10-25", "High 01:14","Low 06:26","High 12:53","Low 19:10", "05:20","18:34", "02:36","14:18", "Waning Crescent",""],
+  ["2027-10-26", "High 01:57","Low 07:17","High 13:38","Low 19:52", "05:19","18:35", "03:07","15:26", "Waning Crescent",""],
+  ["2027-10-27", "High 02:00","Low 07:58","High 14:15","Low 20:28", "05:18","18:36", "03:38","16:33", "Waning Crescent","Spring"],
+  ["2027-10-28", "High 02:34","Low 08:35","High 14:50","Low 21:02", "05:17","18:37", "04:09","17:41", "Waning Crescent","Spring"],
+  ["2027-10-29", "High 03:09","Low 09:09","High 15:23","Low 21:35", "05:16","18:38", "04:43","18:49", "New","Spring"],
+  ["2027-10-30", "High 03:42","Low 09:42","High 15:55","Low 22:07", "05:15","18:39", "05:21","19:56", "Waxing Crescent","Spring"],
+  ["2027-10-31", "High 04:14","Low 10:14","High 16:26","Low 22:37", "05:14","18:40", "06:04","21:01", "Waxing Crescent","Spring"],
+  ["2027-11-01", "High 04:46","Low 10:45","High 16:56","Low 23:08", "05:13","18:40", "06:52","22:00", "Waxing Crescent",""],
+  ["2027-11-02", "High 05:17","Low 11:16","High 17:26","Low 23:39", "05:12","18:41", "07:45","22:53", "Waxing Crescent",""],
+  ["2027-11-03", "Low 00:11","High 05:50","Low 11:49","High 17:57", "05:11","18:42", "08:41","23:38", "Waxing Crescent",""],
+  ["2027-11-04", "Low 00:50","High 06:28","Low 12:27","High 18:31", "05:10","18:43", "09:40","--", "Waxing Crescent",""],
+  ["2027-11-05", "Low 01:48","High 07:17","Low 13:20","High 19:20", "05:09","18:44", "10:38","00:16", "Waxing Crescent","Neap"],
+  ["2027-11-06", "Low 02:00","High 08:42","Low 15:07","High 21:03", "05:09","18:45", "11:35","00:11", "First Quarter","Neap"],
+  ["2027-11-07", "Low 03:38","High 10:49","Low 17:28","High 23:21", "05:08","18:46", "12:31","00:44", "Waxing Gibbous","Neap"],
+  ["2027-11-08", "High 00:29","Low 05:26","High 12:07","Low 18:33", "05:07","18:47", "13:27","01:13", "Waxing Gibbous",""],
+  ["2027-11-09", "High 01:11","Low 06:26","High 12:53","Low 19:12", "05:06","18:48", "14:23","02:09", "Waxing Gibbous",""],
+  ["2027-11-10", "High 01:46","Low 07:07","High 13:29","Low 19:45", "05:05","18:49", "15:20","02:35", "Waxing Gibbous",""],
+  ["2027-11-11", "High 02:00","Low 07:43","High 14:02","Low 20:16", "05:05","18:50", "16:19","03:01", "Waxing Gibbous",""],
+  ["2027-11-12", "High 02:19","Low 08:17","High 14:33","Low 20:47", "05:04","18:51", "17:22","03:30", "Waxing Gibbous","Spring"],
+  ["2027-11-13", "High 02:52","Low 08:51","High 15:06","Low 21:18", "05:03","18:52", "18:27","04:04", "Waxing Gibbous","Spring"],
+  ["2027-11-14", "High 03:25","Low 09:25","High 15:38","Low 21:51", "05:02","18:53", "19:35","04:44", "Full","Spring"],
+  ["2027-11-15", "High 04:00","Low 10:01","High 16:13","Low 22:26", "05:02","18:54", "20:42","05:31", "Waning Gibbous","Spring"],
+  ["2027-11-16", "High 04:37","Low 10:38","High 16:49","Low 23:03", "05:01","18:55", "21:44","06:28", "Waning Gibbous","Spring"],
+  ["2027-11-17", "High 05:17","Low 11:19","High 17:28","Low 23:43", "05:01","18:55", "22:39","07:32", "Waning Gibbous",""],
+  ["2027-11-18", "Low 00:28","High 06:01","Low 12:04","High 18:11", "05:00","18:56", "23:26","08:41", "Waning Gibbous",""],
+  ["2027-11-19", "Low 01:25","High 06:53","Low 12:59","High 19:05", "05:00","18:57", "--","09:52", "Waning Gibbous",""],
+  ["2027-11-20", "Low 02:00","High 08:00","Low 14:14","High 20:18", "04:59","18:58", "00:05","11:02", "Waning Gibbous","Neap"],
+  ["2027-11-21", "Low 02:41","High 09:27","Low 15:53","High 21:56", "04:59","18:59", "00:39","12:10", "Last Quarter","Neap"],
+  ["2027-11-22", "Low 04:14","High 10:59","Low 17:27","High 23:31", "04:58","19:00", "00:34","13:16", "Waning Crescent","Neap"],
+  ["2027-11-23", "High 00:38","Low 05:38","High 12:11","Low 18:35", "04:58","19:01", "01:06","14:21", "Waning Crescent",""],
+  ["2027-11-24", "High 01:30","Low 06:40","High 13:06","Low 19:25", "04:57","19:02", "02:10","15:27", "Waning Crescent",""],
+  ["2027-11-25", "High 02:00","Low 07:30","High 13:50","Low 20:07", "04:57","19:03", "02:42","16:33", "Waning Crescent",""],
+  ["2027-11-26", "High 02:13","Low 08:12","High 14:29","Low 20:44", "04:57","19:04", "03:17","17:40", "Waning Crescent","Spring"],
+  ["2027-11-27", "High 02:52","Low 08:51","High 15:05","Low 21:19", "04:56","19:05", "03:57","18:45", "Waning Crescent","Spring"],
+  ["2027-11-28", "High 03:28","Low 09:27","High 15:39","Low 21:53", "04:56","19:06", "04:42","19:47", "New","Spring"],
+  ["2027-11-29", "High 04:03","Low 10:02","High 16:12","Low 22:26", "04:56","19:07", "05:33","20:42", "Waxing Crescent","Spring"],
+  ["2027-11-30", "High 04:37","Low 10:36","High 16:45","Low 22:58", "04:56","19:08", "06:29","21:31", "Waxing Crescent","Spring"]
+];
+
+/* ---------- helpers ---------- */
+const MOON = {"New":"🌑","Waxing Crescent":"🌒","First Quarter":"🌓","Waxing Gibbous":"🌔","Full":"🌕","Waning Gibbous":"🌖","Last Quarter":"🌗","Waning Crescent":"🌘"};
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MIN = "2026-12-14", MAX = "2027-11-30";
+
+const days = DATA.map(r => ({
+  date: r[0],
+  tides: r.slice(1,5).map(s => { const [k,t] = s.split(" "); return {type: k[0], label: k, time: t, min: toMin(t)}; }),
+  sunrise: r[5], sunset: r[6], moonrise: r[7], moonset: r[8], phase: r[9], sn: r[10]
+}));
+const byDate = Object.fromEntries(days.map((d,i) => [d.date, i]));
+
+function toMin(t){ if(!t || t.indexOf(":")<0) return null; const [h,m]=t.split(":").map(Number); return h*60+m; }
+function parts(s){ const [y,m,d]=s.split("-").map(Number); return {y,m,d}; }
+function iso(y,m,d){ return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+function addDays(s,n){ const p=parts(s); const t=new Date(Date.UTC(p.y,p.m-1,p.d+n)); return iso(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()); }
+function dowOf(s){ const p=parts(s); return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay(); }
+function nice(s){ const p=parts(s); return DOW[dowOf(s)]+", "+p.d+" "+MONTHS[p.m-1]+" "+p.y; }
+function clamp(s){ return s<MIN?MIN:(s>MAX?MAX:s); }
+function todaySAST(){
+  try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+  catch(e){ const t=new Date(Date.now()+2*3600e3); return iso(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()); }
+}
+function nowMinSAST(){ const t=new Date(Date.now()+2*3600e3); return t.getUTCHours()*60+t.getUTCMinutes(); }
+function dur(a,b){ const m=toMin(b)-toMin(a); return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- state ---------- */
+const state = { date: null, month: null, filter: "all" };
+const $ = id => document.getElementById(id);
+
+/* month dropdown */
+(function(){
+  const sel=$("month"); let y=2026,m=12;
+  while(y<2027 || (y===2027 && m<=11)){
+    const o=document.createElement("option"); o.value=iso(y,m,1).slice(0,7);
+    o.textContent=MONTHS[m-1].slice(0,3)+" "+y; sel.appendChild(o);
+    m++; if(m>12){m=1;y++;}
+  }
+})();
+
+function select(date, opts){
+  date = clamp(date);
+  if(!(date in byDate)) return;
+  state.date = date;
+  state.month = date.slice(0,7);
+  if(!opts || !opts.noHash) history.replaceState(null,"","#"+date);
+  render();
+}
+
+function render(){
+  const d = days[byDate[state.date]];
+  $("date").value = state.date;
+  $("month").value = state.month;
+  $("prev").disabled = state.date<=MIN;
+  $("next").disabled = state.date>=MAX;
+  renderDay(d); renderCurve(d); renderCal(); renderMatches();
+}
+
+/* ---------- day card ---------- */
+function renderDay(d){
+  const today = todaySAST()===d.date;
+  const badge = d.sn==="Spring" ? '<span class="badge spring"><span class="dot spring"></span>Spring tide</span>'
+              : d.sn==="Neap"   ? '<span class="badge neap"><span class="dot neap"></span>Neap tide</span>'
+              : '<span class="badge normal">Mid-range tide</span>';
+  $("day").innerHTML = `
+    <div class="day-head">
+      <div class="moon" aria-hidden="true">${MOON[d.phase]||"🌙"}</div>
+      <div>
+        <p class="day-title">${nice(d.date)}${today?' · Today':''}</p>
+        <p class="day-sub">${esc(d.phase)} moon</p>
+        ${badge}
+      </div>
+    </div>
+    <div class="tides">${d.tides.map(t=>`<div class="tide ${t.type}"><div class="k">${t.type==="H"?"▲ High":"▼ Low"}</div><div class="v">${t.time}</div></div>`).join("")}</div>
+    <div class="grid4">
+      <div class="stat"><div class="k">☀️ Sunrise</div><div class="v">${d.sunrise}</div></div>
+      <div class="stat"><div class="k">🌇 Sunset</div><div class="v">${d.sunset}</div></div>
+      <div class="stat"><div class="k">🌙 Moonrise</div><div class="v">${d.moonrise}</div></div>
+      <div class="stat"><div class="k">🌘 Moonset</div><div class="v">${d.moonset}</div></div>
+      <div class="stat" style="grid-column:1/-1"><div class="k">Daylight</div><div class="v">${dur(d.sunrise,d.sunset)}</div></div>
+    </div>`;
+}
+
+/* ---------- tide curve ---------- */
+function renderCurve(d){
+  const svg=$("curve"), W=Math.round(Math.min(900,Math.max(320,svg.clientWidth||720))), small=W<520, H=small?260:320, L=small?34:42,R=small?10:16,T=34,B=30, pw=W-L-R, ph=H-T-B, fs=small?13:14;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x = m => L + m/1440*pw;
+  const y = h => T + (1-h)*ph;           // h: 0 = low, 1 = high
+  const HV=0.84, LV=0.16;
+  // extrema: neighbour days give the curve its shape past midnight
+  const i=byDate[d.date], pts=[];
+  const prev=days[i-1], next=days[i+1];
+  if(prev){ const t=prev.tides[3]; pts.push({min:t.min-1440,type:t.type}); }
+  else { const t=d.tides[0]; pts.push({min:t.min-372,type:t.type==="H"?"L":"H"}); }
+  d.tides.forEach(t=>pts.push({min:t.min,type:t.type,time:t.time,main:true}));
+  if(next){ const t=next.tides[0]; pts.push({min:t.min+1440,type:t.type}); }
+  else { const t=d.tides[3]; pts.push({min:t.min+372,type:t.type==="H"?"L":"H"}); }
+  pts.forEach(p=>p.h=p.type==="H"?HV:LV);
+  // cosine interpolation between successive high/low points
+  function hAt(m){
+    for(let k=0;k<pts.length-1;k++){
+      const a=pts[k],b=pts[k+1];
+      if(m>=a.min && m<=b.min){ const u=(m-a.min)/(b.min-a.min); return a.h+(b.h-a.h)*(1-Math.cos(Math.PI*u))/2; }
+    }
+    return 0.5;
+  }
+  let path="", area="";
+  for(let m=0;m<=1440;m+=5){ const px=x(m).toFixed(1), py=y(hAt(m)).toFixed(1); path+=(m?"L":"M")+px+" "+py; }
+  area = path + `L${x(1440)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  const sr=toMin(d.sunrise), ss=toMin(d.sunset);
+  let s = `
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa6b0" stop-opacity=".55"/><stop offset="1" stop-color="#0b4f6c" stop-opacity=".08"/></linearGradient>
+  </defs>
+  <rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="#f8fbfc"/>
+  <rect x="${x(0)}" y="${T}" width="${x(sr)-x(0)}" height="${ph}" fill="#dfe8f1"/>
+  <rect x="${x(ss)}" y="${T}" width="${x(1440)-x(ss)}" height="${ph}" fill="#dfe8f1"/>`;
+  for(let hh=0;hh<=24;hh+=(small?6:3)){
+    s+=`<line x1="${x(hh*60)}" y1="${T}" x2="${x(hh*60)}" y2="${T+ph}" stroke="#d9e6ea" stroke-width="1"/>`;
+    s+=`<text x="${x(hh*60)}" y="${H-B+18}" font-size="12" text-anchor="middle" fill="#5b7380">${String(hh).padStart(2,"0")}:00</text>`;
+  }
+  s+=`<text x="${L-6}" y="${y(HV)+4}" font-size="11" text-anchor="end" fill="${getVar('--high')}">High</text>`;
+  s+=`<text x="${L-6}" y="${y(LV)+4}" font-size="11" text-anchor="end" fill="${getVar('--low')}">Low</text>`;
+  s+=`<text x="${x(sr)}" y="${T-6}" font-size="11" text-anchor="middle" fill="#b07a00">☀ ${d.sunrise}</text>`;
+  s+=`<text x="${x(ss)}" y="${T-6}" font-size="11" text-anchor="middle" fill="#7a5a9c">☾ ${d.sunset}</text>`;
+  s+=`<path d="${area}" fill="url(#water)"/>`;
+  s+=`<path d="${path}" fill="none" stroke="#0f8b8d" stroke-width="3" stroke-linejoin="round"/>`;
+  if(todaySAST()===d.date){ const n=nowMinSAST(); s+=`<line x1="${x(n)}" y1="${T}" x2="${x(n)}" y2="${T+ph}" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${x(n)}" cy="${y(hAt(n))}" r="5" fill="#c0392b"/><text x="${x(n)}" y="${T+ph-6}" font-size="11" text-anchor="middle" fill="#c0392b">now</text>`; }
+  pts.filter(p=>p.main).forEach(p=>{
+    const col = p.type==="H" ? getVar('--high') : getVar('--low');
+    const cx=x(p.min), cy=y(p.h), ty = p.type==="H" ? cy-13 : cy+fs+10;
+    const anchor = cx<L+30 ? "start" : (cx>W-R-30 ? "end" : "middle");
+    s+=`<circle cx="${cx}" cy="${cy}" r="7" fill="${col}" stroke="#fff" stroke-width="2.5"/>`;
+    s+=`<text x="${cx}" y="${ty}" font-size="${fs}" font-weight="700" text-anchor="${anchor}" fill="${col}">${p.type==="H"?"High":"Low"} ${p.time}</text>`;
+  });
+  $("curve").innerHTML = s;
+}
+function getVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+/* ---------- calendar ---------- */
+function renderCal(){
+  const [y,m] = state.month.split("-").map(Number);
+  $("calTitle").textContent = MONTHS[m-1]+" "+y;
+  $("pm").disabled = state.month<="2026-12";
+  $("nm").disabled = state.month>="2027-11";
+  const first = iso(y,m,1), lead = dowOf(first), nDays = new Date(Date.UTC(y,m,0)).getUTCDate();
+  const today = todaySAST();
+  let h = DOW.map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let k=0;k<lead;k++) h+=`<div class="cell empty"></div>`;
+  for(let dd=1; dd<=nDays; dd++){
+    const ds = iso(y,m,dd), i = byDate[ds];
+    if(i===undefined){ h+=`<div class="cell out" title="Outside chart range"><div class="top"><span class="dn">${dd}</span></div></div>`; continue; }
+    const d = days[i];
+    const dim = state.filter!=="all" && d.sn!==state.filter;
+    const hs = d.tides.filter(t=>t.type==="H").map(t=>t.time).join(" ");
+    const ls = d.tides.filter(t=>t.type==="L").map(t=>t.time).join(" ");
+    h+=`<button class="cell${ds===state.date?" sel":""}${ds===today?" today":""}${dim?" dim":""}" data-d="${ds}" aria-label="${nice(ds)}, ${d.phase}${d.sn?", "+d.sn+" tide":""}">
+      <div class="top"><span class="dn">${dd}</span><span class="me">${MOON[d.phase]}</span></div>
+      <div class="tl H"><b>H</b>${hs}</div>
+      <div class="tl L"><b>L</b>${ls}</div>
+      <div class="dots">${d.sn==="Spring"?'<span class="dot spring"></span>':d.sn==="Neap"?'<span class="dot neap"></span>':""}</div>
+    </button>`;
+  }
+  $("cal").innerHTML = h;
+}
+
+/* ---------- filter list ---------- */
+function renderMatches(){
+  const wrap=$("matchWrap");
+  if(state.filter==="all"){ wrap.innerHTML=""; return; }
+  const f=state.filter, cls=f==="Spring"?"spring":"neap";
+  // group consecutive days into runs
+  const runs=[]; let cur=null;
+  days.forEach(d=>{
+    if(d.sn===f){ if(cur && addDays(cur.end,1)===d.date) cur.end=d.date; else { cur={start:d.date,end:d.date}; runs.push(cur);} }
+  });
+  const count = days.filter(d=>d.sn===f).length;
+  let h=`<h2 style="margin-top:16px">${f} tide dates <span style="font-weight:400;color:var(--muted);font-size:.9rem">· ${count} days, ${runs.length} periods</span></h2><div class="matches">`;
+  let lastM="";
+  runs.forEach(r=>{
+    const a=parts(r.start), b=parts(r.end), mk=r.start.slice(0,7);
+    if(mk!==lastM){ h+=`<div class="mgroup">${MONTHS[a.m-1]} ${a.y}</div>`; lastM=mk; }
+    const lbl = r.start===r.end ? `${a.d} ${MONTHS[a.m-1].slice(0,3)}`
+      : (a.m===b.m ? `${a.d}–${b.d} ${MONTHS[a.m-1].slice(0,3)}` : `${a.d} ${MONTHS[a.m-1].slice(0,3)} – ${b.d} ${MONTHS[b.m-1].slice(0,3)}`);
+    const active = state.date>=r.start && state.date<=r.end;
+    h+=`<button class="chip" data-d="${r.start}" style="${active?'border-color:var(--sea);background:#eef7fa':''}"><span class="dot ${cls}"></span>${lbl}</button>`;
+  });
+  wrap.innerHTML = h+"</div>";
+}
+
+/* ---------- events ---------- */
+$("date").addEventListener("change", e => { if(e.target.value) select(e.target.value); });
+$("month").addEventListener("change", e => {
+  const m=e.target.value, keepDay=parts(state.date).d;
+  let target=m+"-"+String(keepDay).padStart(2,"0");
+  while(!(target in byDate) && target.slice(0,7)===m){ target = keepDay>15 ? addDays(target,-1) : addDays(target,1); }
+  select(target in byDate ? target : clamp(m+"-01"));
+});
+$("prev").onclick = () => select(addDays(state.date,-1));
+$("next").onclick = () => select(addDays(state.date,1));
+$("today").onclick = () => select(todaySAST());
+function shiftMonth(n){
+  let [y,m]=state.month.split("-").map(Number); m+=n; if(m<1){m=12;y--;} if(m>12){m=1;y++;}
+  const mm=iso(y,m,1).slice(0,7); $("month").value=mm; $("month").dispatchEvent(new Event("change"));
+}
+$("pm").onclick = () => shiftMonth(-1);
+$("nm").onclick = () => shiftMonth(1);
+$("cal").addEventListener("click", e => { const b=e.target.closest("[data-d]"); if(b) select(b.dataset.d); });
+$("matchWrap").addEventListener("click", e => { const b=e.target.closest("[data-d]"); if(b) select(b.dataset.d); });
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  state.filter=b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  renderCal(); renderMatches();
+});
+document.addEventListener("keydown", e => {
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+  if(e.key==="ArrowLeft") select(addDays(state.date,-1));
+  if(e.key==="ArrowRight") select(addDays(state.date,1));
+});
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz=setTimeout(()=>renderCurve(days[byDate[state.date]]),150); });
+window.addEventListener("hashchange", () => { const h=location.hash.slice(1); if(h in byDate && h!==state.date) select(h,{noHash:true}); });
+
+/* ---------- start ---------- */
+(function(){
+  const h=location.hash.slice(1);
+  select(h in byDate ? h : todaySAST(), {noHash: !(h in byDate)});
+})();
+</script>
+</body>
+</html>
