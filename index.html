@@ -102,6 +102,20 @@ button:disabled{opacity:.4;cursor:default}
 .legend h3{margin:0 0 4px;font-size:1rem;display:flex;align-items:center;gap:8px}
 .legend p{margin:0;color:var(--muted);font-size:.92rem}
 footer{max-width:980px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);font-size:.85rem;text-align:center}
+/* swell */
+.swell{margin-top:14px;background:linear-gradient(160deg,#e9f5f7,#f6fbfc);border:1.5px solid #cfe5ea;border-radius:12px;padding:10px 12px}
+.swell h3{margin:0 0 6px;font-size:.95rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.swell h3 small{font-weight:400;color:var(--muted);font-size:.78rem}
+.swell .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swell .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.swell .v{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--sea)}
+.swell .arr{display:inline-block;font-size:1rem}
+.swell .hrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.swell .hrs div{background:#fff;border-radius:8px;padding:4px 6px;font-size:.8rem;text-align:center;font-variant-numeric:tabular-nums}
+.swell .hrs b{display:block;color:var(--muted);font-weight:600;font-size:.72rem}
+.swell .none{margin:0;color:var(--muted);font-size:.9rem}
+.cell .sw{font-size:.62rem;font-weight:700;color:var(--teal);line-height:1.2;white-space:nowrap}
+@media(max-width:520px){.cell .sw{font-size:.55rem}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -157,6 +171,7 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);fo
       <div><h3><span class="dot spring"></span> Spring tides</h3><p>Around New Moon and Full Moon (within 2 days). Sun and Moon pull in line, so the <b>range is bigger</b>: higher highs and lower lows. Best for rock pools and bait at low tide; strongest currents in the Bushmans and Kariega mouths.</p></div>
       <div><h3><span class="dot neap"></span> Neap tides</h3><p>Around First and Last Quarter Moon (within 1 day). Sun and Moon pull at right angles, so the <b>range is smaller</b>: highs are lower and lows are higher, with gentler currents.</p></div>
       <div><h3><span style="color:var(--high)">●</span> High tide <span style="color:var(--low)">●</span> Low tide</h3><p>Blue/teal marks high water, sandy orange marks low water, on the curve, the day card and the calendar.</p></div>
+      <div><h3>〰️ Swell</h3><p>Live forecast for the next week or so, updated when you open the app with internet. Height is the biggest swell of the day in metres, period is seconds between waves (longer = more powerful), direction is where it comes <b>from</b>. Calendar days show the day's peak swell.</p></div>
       <div><h3>🌑🌓🌕🌗 Moon phases</h3><p>New 🌑 · Waxing Crescent 🌒 · First Quarter 🌓 · Waxing Gibbous 🌔 · Full 🌕 · Waning Gibbous 🌖 · Last Quarter 🌗 · Waning Crescent 🌘</p></div>
     </div>
   </section>
@@ -164,7 +179,8 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);fo
 
 <footer>
   <p><b>Predictions, not for navigation — cross-check with official sources.</b><br>
-  Source: KwaThabeng / Book 'n Stay Kenton tide tables. December 2027 not yet published, chart ends 30 Nov 2027.</p>
+  Source: KwaThabeng / Book 'n Stay Kenton tide tables. December 2027 not yet published, chart ends 30 Nov 2027.<br>
+  Swell forecast: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> marine model, a few km offshore of Kenton (a model forecast, not a surf report).</p>
 </footer>
 
 <script>
@@ -594,6 +610,56 @@ function render(){
   renderDay(d); renderCurve(d); renderCal(); renderMatches();
 }
 
+/* ---------- swell forecast (live, Open-Meteo marine) ---------- */
+const SWELL_URL = "https://marine-api.open-meteo.com/v1/marine?latitude=-33.72&longitude=26.70"
+  + "&hourly=swell_wave_height,swell_wave_period,swell_wave_direction"
+  + "&daily=swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant,wave_height_max"
+  + "&timezone=Africa%2FJohannesburg&forecast_days=16";
+const SWELL_KEY = "kentonSwell-v1";
+let swell = null;   // {fetched, daily:{date:{h,p,dir,wave}}, hourly:{"YYYY-MM-DDTHH:00":{h,p,dir}}}
+function parseSwell(j){
+  const out = {fetched: Date.now(), daily:{}, hourly:{}};
+  const d=j.daily||{}, h=j.hourly||{};
+  (d.time||[]).forEach((t,i)=>{ const v=d.swell_wave_height_max&&d.swell_wave_height_max[i]; if(v!=null) out.daily[t]={h:v,p:(d.swell_wave_period_max||[])[i],dir:(d.swell_wave_direction_dominant||[])[i],wave:(d.wave_height_max||[])[i]}; });
+  (h.time||[]).forEach((t,i)=>{ const v=h.swell_wave_height&&h.swell_wave_height[i]; if(v!=null) out.hourly[t]={h:v,p:(h.swell_wave_period||[])[i],dir:(h.swell_wave_direction||[])[i]}; });
+  return out;
+}
+function loadSwell(){
+  try{ const c=JSON.parse(localStorage.getItem(SWELL_KEY)||"null"); if(c && c.daily) swell=c; }catch(e){}
+  if(swell && Date.now()-swell.fetched < 3*3600e3) return;   // fresh enough
+  fetch(SWELL_URL).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(j=>{
+    const s=parseSwell(j); if(!Object.keys(s.daily).length) return;
+    swell=s; try{ localStorage.setItem(SWELL_KEY, JSON.stringify(s)); }catch(e){}
+    if(state.date){ renderDay(days[byDate[state.date]]); renderCal(); }
+  }).catch(()=>{ if(state.date) renderDay(days[byDate[state.date]]); });
+}
+const COMPASS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+function compass(deg){ return deg==null ? "--" : COMPASS[Math.round(((deg%360)+360)%360/22.5)%16]; }
+// arrow points the way the swell travels (it comes FROM deg)
+function arrow(deg){ return deg==null ? "" : `<span class="arr" style="transform:rotate(${(deg+180)%360}deg)">↑</span>`; }
+function m1(v){ return v==null ? "--" : v.toFixed(1)+" m"; }
+function s0(v){ return v==null ? "--" : Math.round(v)+" s"; }
+function agoText(t){ const m=Math.round((Date.now()-t)/60000); return m<60 ? (m<=1?"just now":m+" min ago") : (m<1440 ? Math.round(m/60)+" h ago" : Math.round(m/1440)+" d ago"); }
+function swellHTML(date){
+  const d = swell && swell.daily[date];
+  if(!d){
+    const msg = !swell ? "Loading swell forecast… (needs internet the first time)"
+      : (date < todaySAST() ? "No swell record for past days." : "Swell forecast shows up about a week ahead. Check back closer to the day.");
+    return `<div class="swell"><h3>〰️ Swell</h3><p class="none">${msg}</p></div>`;
+  }
+  const hrs = [6,9,12,15,18].map(hh=>{ const k=date+"T"+String(hh).padStart(2,"0")+":00", v=swell.hourly[k]; return v?`<div><b>${String(hh).padStart(2,"0")}:00</b>${v.h.toFixed(1)}m ${arrow(v.dir)}</div>`:""; }).join("");
+  return `<div class="swell">
+    <h3>〰️ Swell <small>forecast · updated ${agoText(swell.fetched)}</small></h3>
+    <div class="sg">
+      <div><div class="k">Height (max)</div><div class="v">${m1(d.h)}</div></div>
+      <div><div class="k">Period</div><div class="v">${s0(d.p)}</div></div>
+      <div><div class="k">From</div><div class="v">${compass(d.dir)} ${arrow(d.dir)}</div></div>
+    </div>
+    ${hrs?`<div class="hrs" style="grid-template-columns:repeat(${hrs.split("<div>").length-1},1fr)">${hrs}</div>`:""}
+    ${d.wave!=null?`<p class="none" style="margin-top:6px;font-size:.8rem">Total sea (swell + wind waves) up to ${m1(d.wave)}</p>`:""}
+  </div>`;
+}
+
 /* ---------- day card ---------- */
 function renderDay(d){
   const today = todaySAST()===d.date;
@@ -610,6 +676,7 @@ function renderDay(d){
       </div>
     </div>
     <div class="tides">${d.tides.map(t=>`<div class="tide ${t.type}"><div class="k">${t.type==="H"?"▲ High":"▼ Low"}</div><div class="v">${t.time}</div></div>`).join("")}</div>
+    ${swellHTML(d.date)}
     <div class="grid4">
       <div class="stat"><div class="k">☀️ Sunrise</div><div class="v">${d.sunrise}</div></div>
       <div class="stat"><div class="k">🌇 Sunset</div><div class="v">${d.sunset}</div></div>
@@ -697,6 +764,7 @@ function renderCal(){
       <div class="top"><span class="dn">${dd}</span><span class="me">${MOON[d.phase]}</span></div>
       <div class="tl H"><b>H</b>${hs}</div>
       <div class="tl L"><b>L</b>${ls}</div>
+      ${swell&&swell.daily[ds]?`<div class="sw">〰${swell.daily[ds].h.toFixed(1)}m</div>`:""}
       <div class="dots">${d.sn==="Spring"?'<span class="dot spring"></span>':d.sn==="Neap"?'<span class="dot neap"></span>':""}</div>
     </button>`;
   }
@@ -760,6 +828,8 @@ let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz=setTimeou
 window.addEventListener("hashchange", () => { const h=location.hash.slice(1); if(h in byDate && h!==state.date) select(h,{noHash:true}); });
 
 /* ---------- start ---------- */
+loadSwell();
+document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") loadSwell(); });
 (function(){
   const h=location.hash.slice(1);
   select(h in byDate ? h : todaySAST(), {noHash: !(h in byDate)});
